@@ -59,7 +59,6 @@ body.make .foot{padding-bottom:92px}
 .seam i:hover::before{height:9px}
 .seam .sewn::before{background-size:100% 100%,auto}
 .seam.done i::before{background-image:linear-gradient(var(--green),var(--green))}
-.peek{display:none}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .quick button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;font-size:13px;color:var(--soft);cursor:pointer}
 .quick button:hover{border-color:var(--blue);color:var(--blue)}
@@ -78,7 +77,6 @@ form{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 12px}
 .view{position:sticky;top:20px}
 .sheet{view-transition-name:paper;background:#fff;box-shadow:0 1px 2px #17212e33,0 12px 32px #17212e26;margin:0 auto;max-width:min(100%,calc((100vh - 210px)*.7073));min-width:0}
 .sheet svg{display:block;width:100%;height:auto}
-/* These also style the copy in the phone strip, so they must not depend on .sheet */
 .ink{font-family:Tinos,"Times New Roman",serif;font-kerning:none;font-variant-ligatures:none;text-rendering:geometricPrecision;white-space:pre}
 .hit{fill:transparent;cursor:text;transition:fill .15s}
 .hit:hover{fill:#2f9e4426}
@@ -111,9 +109,8 @@ form{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 12px}
   body.make .foot{padding-bottom:124px}
   .label{margin-top:26px;padding:20px 22px;font-size:15px}
   .track{position:sticky;top:0;z-index:2;margin:0 -16px 16px;padding:10px 16px 4px;background:var(--desk);border-bottom:1px solid var(--line)}
-  .peek{display:block;width:100%;aspect-ratio:300/66;background:#fff;border-radius:6px;box-shadow:0 1px 4px #17212e40;margin-bottom:8px}
   .track p{margin-top:2px}
-  .f input{scroll-margin-top:190px}
+  .f input{scroll-margin-top:100px}
   .tip{display:none}
   .gallery h1{margin-top:0}
   .quick{gap:5px}.quick button{padding:7px 6px}

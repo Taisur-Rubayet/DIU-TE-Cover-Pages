@@ -18,7 +18,7 @@ const INPUTS = {
   expno: { label: 'Exp. No', hint: 'e.g. 1', cls: 'third' },
   exptitle: { label: 'Experiment Title', hint: 'Name of the experiment', cls: 'two' },
   semester: { label: 'Semester', hint: 'e.g. Spring', cls: 'half', quick: () => ['Spring', 'Summer', 'Fall'] },
-  year: { label: 'Year', hint: 'e.g. 2026', cls: 'half', quick: () => [today().slice(0, 4)] },
+  year: { label: 'Year', hint: 'e.g. 2027', cls: 'half' },
   level: { label: 'Level-Term', hint: 'e.g. L2-T1', cls: 'half' },
   section: { label: 'Section', hint: 'e.g. A', cls: 'half', save: true },
   by: { label: 'Submitted by', hint: 'Your full name', save: true },
@@ -95,7 +95,7 @@ const greet = () => {
 function show(c) {
   document.body.className = c ? 'make' : 'pick';
   document.title = (c ? c.name + ' | ' : '') + 'Cover Page Maker: Textile Engineering, DIU';
-  if (c) { cover = c; $('h').textContent = c.name; paper(); draw(); look(); } else greet();
+  if (c) { cover = c; $('h').textContent = c.name; paper(); draw(); } else greet();
   scrollTo(0, 0);
 }
 function route() {
@@ -119,7 +119,7 @@ function buildForm() {
   KEYS.forEach(k => {
     const el = $('f-' + k);
     el.addEventListener('input', () => { values[k] = el.value; remember(); draw(); });
-    el.addEventListener('focus', () => { mark(k, true); look(k); });
+    el.addEventListener('focus', () => mark(k, true));
     el.addEventListener('blur', () => mark(k, false));
     el.addEventListener('keydown', e => {
       if (e.key !== 'Enter' || e.isComposing) return;
@@ -127,7 +127,7 @@ function buildForm() {
     });
   });
   $('form').addEventListener('submit', e => e.preventDefault());
-  $('form').addEventListener('click', e => { const { key, value } = e.target.dataset; if (key && value) { set(key, value === 'Today' ? today() : value); look(key); } });
+  $('form').addEventListener('click', e => { const { key, value } = e.target.dataset; if (key && value) set(key, value === 'Today' ? today() : value); });
   $('covers').innerHTML = COVERS.map(c => `<li><a href="#${c.key}"><img id="pick-${c.key}" src="assets/${c.key}-small.webp" alt="" width="520" height="${c.key === 'labreport' ? 673 : 735}"><span>${c.name}</span></a></li>`).join('');
 }
 const place = k => k === 'year' && !data().fields.year ? 'semester' : k; // where an input lands on this cover
@@ -152,7 +152,7 @@ const LOOK = { '': '', b: ' font-weight="700"', i: ' font-style="italic"', bi: '
 // The sheet for the chosen cover. Typing only changes the ink on it.
 function paper() {
   const d = data();
-  $('sheet').innerHTML = `<svg viewBox="0 0 ${d.width} ${d.height}" role="img" aria-label="Preview of the ${esc(cover.name)} cover"><g id="page"><rect width="${d.width}" height="${d.height}" fill="#fff"/><image href="assets/${cover.key}.svg" width="${d.width}" height="${d.height}"/><g id="ink"></g></g></svg>`;
+  $('sheet').innerHTML = `<svg viewBox="0 0 ${d.width} ${d.height}" role="img" aria-label="Preview of the ${esc(cover.name)} cover"><g><rect width="${d.width}" height="${d.height}" fill="#fff"/><image href="assets/${cover.key}.svg" width="${d.width}" height="${d.height}"/><g id="ink"></g></g></svg>`;
 }
 
 function draw() {
@@ -186,18 +186,6 @@ function stitches() {
   if (left.length) { $('next').textContent = 'Next: ' + INPUTS[left[0]].label; $('next').dataset.key = left[0]; }
 }
 
-// On a phone, a strip above the form shows the part of the cover being filled in.
-let eye = null, moving = 0;
-function look(key) {
-  const d = data(), b = d.fields[place(key || cover.form[0])], w = 300, h = 66;
-  const to = [Math.max(0, Math.min((b.label || b.x) - 14, d.width - w)), Math.max(0, b.y - h * 0.6)];
-  const put = p => { eye = p; $('peek').setAttribute('viewBox', `${p[0]} ${p[1]} ${w} ${h}`); };
-  cancelAnimationFrame(moving);
-  if (!eye || !key || calm()) return put(to);
-  const from = eye, start = performance.now();
-  const step = now => { const t = Math.min(1, (now - start) / 260), e = 1 - (1 - t) ** 3; put(from.map((v, i) => v + (to[i] - v) * e)); if (t < 1) moving = requestAnimationFrame(step); };
-  moving = requestAnimationFrame(step);
-}
 const say = (t, bad) => { $('again').hidden = true; $('status').textContent = t; $('status').classList.toggle('bad', !!bad); };
 
 /* ---------- PDF ---------- */

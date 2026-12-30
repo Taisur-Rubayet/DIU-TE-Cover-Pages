@@ -10,8 +10,7 @@ A website that fills in the cover pages of the Department of Textile Engineering
 - The original department file is the template, so only the blanks change
 - Live preview: click any blank on the paper to fill it
 - A line of stitches shows how much is filled and takes you to the next empty box
-- Quick buttons for semester, year and today’s date
-- On a phone, a strip shows the part of the cover you are filling
+- Quick buttons for semester and today’s date
 - Long names and titles shrink to fit their own space
 - PDF and Word downloads
 - An empty box stays blank, so you can write that part by hand
