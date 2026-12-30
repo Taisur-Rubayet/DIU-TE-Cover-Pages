@@ -2,18 +2,23 @@
 
 A website that fills in the cover pages of the Department of Textile Engineering, Daffodil International University. Type your details, then download a print-ready PDF or Word file.
 
-![The website with a filled Lab Report cover](images/home.png)
+![The first page with all five covers](images/home.png)
 
 ## Features
 
 - Five covers: CEA and Lab Report, CEP, CEP and CEA (Theory), Assignment and Presentation, Lab Report
 - The original department file is the template, so only the blanks change
-- Live preview beside the form
+- Live preview: click any blank on the paper to fill it
+- A line of stitches shows how much is filled and takes you to the next empty box
+- Quick buttons for semester, year and today’s date
+- On a phone, a strip shows the part of the cover you are filling
 - Long names and titles shrink to fit their own space
 - PDF and Word downloads
 - An empty box stays blank, so you can write that part by hand
 - Fits phone screens
 - Your details never leave your device. Name, ID and section are remembered there, with a button to clear them
+
+![A filled Lab Report cover](images/form.png)
 
 ![The five covers](images/covers.png)
 

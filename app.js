@@ -2,12 +2,12 @@
 // Covers: add one entry here and one data file per cover. Positions, sizes and styles live in the data files.
 const PLAIN = ['code', 'title', 'semester', 'year', 'level', 'section', 'by', 'id', 'to', 'date'];
 const COVERS = [
-  { key: 'lab', name: 'CEA and Lab Report (Sessional)', hint: 'CEA 25 marks, Laboratory Report 25 marks', file: 'CEA Lab Report Topsheet', form: PLAIN },
-  { key: 'cep', name: 'CEP (Sessional)', hint: 'Complex Engineering Problem, 20 marks', file: 'CEP Topsheet', form: PLAIN },
-  { key: 'theory', name: 'CEP and CEA (Theory)', hint: 'CEP 8 marks, CEA 5 marks', file: 'CEP-CEA Topsheet', form: PLAIN },
-  { key: 'assignment', name: 'Assignment and Presentation', hint: 'Assignment 5 marks, Presentation 8 marks', file: 'Assignment Cover', dept: 'Dept. of Textile Engineering,',
+  { key: 'lab', name: 'CEA and Lab Report (Sessional)', file: 'CEA Lab Report Topsheet', form: PLAIN },
+  { key: 'cep', name: 'CEP (Sessional)', file: 'CEP Topsheet', form: PLAIN },
+  { key: 'theory', name: 'CEP and CEA (Theory)', file: 'CEP-CEA Topsheet', form: PLAIN },
+  { key: 'assignment', name: 'Assignment and Presentation', file: 'Assignment Cover', dept: 'Dept. of Textile Engineering,',
     form: ['code', 'title', 'topic', 'semester', 'year', 'level', 'section', 'by', 'id', 'to', 'post', 'date'] },
-  { key: 'labreport', name: 'Lab Report', hint: 'Report Writing 25 marks, Lab Performance 25 marks', file: 'Lab Report Cover', dept: 'Dept. of TE, DIU',
+  { key: 'labreport', name: 'Lab Report', file: 'Lab Report Cover', dept: 'Dept. of TE, DIU',
     form: ['code', 'title', 'expno', 'exptitle', 'semester', 'year', 'level', 'section', 'by', 'id', 'to', 'post', 'dateexp', 'date'] },
 ].filter(c => window['COVER_' + c.key]);
 
@@ -17,19 +17,20 @@ const INPUTS = {
   topic: { label: 'Title/Topic', hint: 'Assignment topic' },
   expno: { label: 'Exp. No', hint: 'e.g. 1', cls: 'third' },
   exptitle: { label: 'Experiment Title', hint: 'Name of the experiment', cls: 'two' },
-  semester: { label: 'Semester', hint: 'e.g. Spring', cls: 'half' },
-  year: { label: 'Year', hint: 'e.g. 2026', cls: 'half' },
+  semester: { label: 'Semester', hint: 'e.g. Spring', cls: 'half', quick: () => ['Spring', 'Summer', 'Fall'] },
+  year: { label: 'Year', hint: 'e.g. 2026', cls: 'half', quick: () => [today().slice(0, 4)] },
   level: { label: 'Level-Term', hint: 'e.g. L2-T1', cls: 'half' },
   section: { label: 'Section', hint: 'e.g. A', cls: 'half', save: true },
   by: { label: 'Submitted by', hint: 'Your full name', save: true },
   id: { label: 'ID', hint: 'Your student ID', save: true },
   to: { label: 'Submitted to', hint: "Teacher's name" },
   post: { label: 'Designation', hint: 'e.g. Lecturer' },
-  dateexp: { label: 'Date of Experiment', type: 'date' },
-  date: { label: 'Date of Submission', type: 'date' },
+  dateexp: { label: 'Date of Experiment', type: 'date', quick: () => ['Today'] },
+  date: { label: 'Date of Submission', type: 'date', quick: () => ['Today'] },
 };
 const MIN_ONE = 8, MAX_TWO = 7.5, MIN_TWO = 6;
 const STORE = 'cover-page-details';
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
@@ -85,21 +86,49 @@ function fit(key) {
   return { error: 'This is too long for the space. Please shorten it.' };
 }
 
+/* ---------- Pages: pick a cover (no #), then fill it in (#key), so the Back button works ---------- */
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const greet = () => {
+  const first = (values.by || '').trim().replace(/^(md|mst|mr|mrs|ms|mohammad|muhammad)\b\.?\s*/i, '').split(/\s+/)[0];
+  $('hello').textContent = first ? `Hi ${first}, which cover today?` : 'Which cover do you need?';
+};
+function show(c) {
+  document.body.className = c ? 'make' : 'pick';
+  document.title = (c ? c.name + ' | ' : '') + 'Cover Page Maker: Textile Engineering, DIU';
+  if (c) { cover = c; $('h').textContent = c.name; paper(); draw(); look(); } else greet();
+  scrollTo(0, 0);
+}
+function route() {
+  const next = COVERS.find(c => '#' + c.key === location.hash), was = document.body.className;
+  // The picked paper grows into the preview, and shrinks back into its place.
+  const card = $('pick-' + (next || cover).key), name = v => { card.style.viewTransitionName = v; };
+  const ready = () => { if (next && matchMedia('(hover: hover)').matches) (empty()[0] ? $('f-' + empty()[0]) : $('pdf')).focus({ preventScroll: true }); };
+  if (!was || !document.startViewTransition || calm()) { show(next); return ready(); }
+  if (next) name('paper');
+  const t = document.startViewTransition(() => { name(next ? '' : 'paper'); show(next); });
+  t.finished.finally(() => { name(''); ready(); });
+}
+
 /* ---------- Form ---------- */
 const KEYS = Object.keys(INPUTS);
+const empty = () => cover.form.filter(k => !(values[k] || '').trim());
+function set(k, v) { $('f-' + k).value = values[k] = v; remember(); draw(); }
 function buildForm() {
   $('form').innerHTML = KEYS.map(k => { const f = INPUTS[k]; return `<div class="f ${f.cls || ''}" id="w-${k}"><label for="f-${k}">${f.label}</label>
-    <input id="f-${k}" type="${f.type || 'text'}" ${f.hint ? `placeholder="${f.hint}"` : ''} aria-describedby="n-${k}"><p class="note" id="n-${k}"></p></div>`; }).join('');
+    <input id="f-${k}" type="${f.type || 'text'}" enterkeyhint="next" ${f.hint ? `placeholder="${f.hint}"` : ''} aria-describedby="n-${k}">${f.quick ? `<div class="quick">${f.quick().map(q => `<button type="button" data-key="${k}" data-value="${q}" aria-label="${f.label}: ${q}">${q}</button>`).join('')}</div>` : ''}<p class="note" id="n-${k}"></p></div>`; }).join('');
   KEYS.forEach(k => {
     const el = $('f-' + k);
     el.addEventListener('input', () => { values[k] = el.value; remember(); draw(); });
-    el.addEventListener('focus', () => mark(k, true));
+    el.addEventListener('focus', () => { mark(k, true); look(k); });
     el.addEventListener('blur', () => mark(k, false));
+    el.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault(); const next = cover.form[cover.form.indexOf(k) + 1]; (next ? $('f-' + next) : $('pdf')).focus();
+    });
   });
   $('form').addEventListener('submit', e => e.preventDefault());
-  $('covers').hidden = COVERS.length < 2;
-  $('covers').innerHTML = COVERS.map((c, i) => `<label><input type="radio" name="cover" value="${i}" ${i ? '' : 'checked'}>${c.name}<small>${c.hint}</small></label>`).join('');
-  $('covers').addEventListener('change', e => { cover = COVERS[e.target.value]; draw(); });
+  $('form').addEventListener('click', e => { const { key, value } = e.target.dataset; if (key && value) { set(key, value === 'Today' ? today() : value); look(key); } });
+  $('covers').innerHTML = COVERS.map(c => `<li><a href="#${c.key}"><img id="pick-${c.key}" src="assets/${c.key}-small.webp" alt="" width="520" height="${c.key === 'labreport' ? 673 : 735}"><span>${c.name}</span></a></li>`).join('');
 }
 const place = k => k === 'year' && !data().fields.year ? 'semester' : k; // where an input lands on this cover
 const mark = (k, on) => { const r = $('hit-' + place(k)); if (r) r.classList.toggle('on', on); };
@@ -120,6 +149,12 @@ function recall() {
 const strip = b => ({ x: b.x, y: b.y - 2.6, w: b.dots - b.x, h: 3.4 });
 const LOOK = { '': '', b: ' font-weight="700"', i: ' font-style="italic"', bi: ' font-weight="700" font-style="italic"' };
 
+// The sheet for the chosen cover. Typing only changes the ink on it.
+function paper() {
+  const d = data();
+  $('sheet').innerHTML = `<svg viewBox="0 0 ${d.width} ${d.height}" role="img" aria-label="Preview of the ${esc(cover.name)} cover"><g id="page"><rect width="${d.width}" height="${d.height}" fill="#fff"/><image href="assets/${cover.key}.svg" width="${d.width}" height="${d.height}"/><g id="ink"></g></g></svg>`;
+}
+
 function draw() {
   const d = data(), active = document.activeElement;
   let out = '', bad = 0;
@@ -130,15 +165,40 @@ function draw() {
     $('w-' + k).classList.toggle('bad', !!error);
     if (error) bad++;
     if (r && !error) out += (b.dots ? `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="#fff"/>` : '') +
-      r.lines.map(l => `<text x="${r.x}" y="${l.y}" font-size="${r.size}"${LOOK[r.style]}>${esc(l.text)}</text>`).join('');
+      r.lines.map(l => `<text class="ink" x="${r.x}" y="${l.y}" font-size="${r.size}"${LOOK[r.style]}>${esc(l.text)}</text>`).join('');
     const on = active && active.id && place(active.id.slice(2)) === k ? ' on' : '';
     out += `<rect class="hit${on}" id="hit-${k}" data-key="${k}" x="${b.x - 1}" y="${b.y - b.size * 0.92}" width="${b.max - b.x + 1}" height="${b.size * 1.2}" rx="2"/>`;
   }
-  $('sheet').innerHTML = `<svg viewBox="0 0 ${d.width} ${d.height}" role="img" aria-label="Preview of the ${esc(cover.name)} cover"><image href="assets/${cover.key}.svg" width="${d.width}" height="${d.height}"/>${out}</svg>`;
+  $('ink').innerHTML = out;
   $('pdf').disabled = $('word').disabled = bad > 0;
   say(bad ? 'Fix the marked box to download.' : '', bad > 0);
+  stitches();
 }
-const say = (t, bad) => { $('status').textContent = t; $('status').classList.toggle('bad', !!bad); };
+
+// One stitch per box: sewn when it is filled.
+function stitches() {
+  const left = empty(), all = cover.form;
+  if ($('seam').children.length !== all.length) $('seam').innerHTML = all.map(() => '<i></i>').join('');
+  all.forEach((k, i) => { const s = $('seam').children[i]; s.dataset.key = k; s.className = left.includes(k) ? '' : 'sewn'; });
+  $('seam').classList.toggle('done', !left.length);
+  $('count').textContent = left.length ? `${all.length - left.length} of ${all.length} filled` : 'All filled, ready to print';
+  $('next').hidden = !left.length;
+  if (left.length) { $('next').textContent = 'Next: ' + INPUTS[left[0]].label; $('next').dataset.key = left[0]; }
+}
+
+// On a phone, a strip above the form shows the part of the cover being filled in.
+let eye = null, moving = 0;
+function look(key) {
+  const d = data(), b = d.fields[place(key || cover.form[0])], w = 300, h = 66;
+  const to = [Math.max(0, Math.min((b.label || b.x) - 14, d.width - w)), Math.max(0, b.y - h * 0.6)];
+  const put = p => { eye = p; $('peek').setAttribute('viewBox', `${p[0]} ${p[1]} ${w} ${h}`); };
+  cancelAnimationFrame(moving);
+  if (!eye || !key || calm()) return put(to);
+  const from = eye, start = performance.now();
+  const step = now => { const t = Math.min(1, (now - start) / 260), e = 1 - (1 - t) ** 3; put(from.map((v, i) => v + (to[i] - v) * e)); if (t < 1) moving = requestAnimationFrame(step); };
+  moving = requestAnimationFrame(step);
+}
+const say = (t, bad) => { $('again').hidden = true; $('status').textContent = t; $('status').classList.toggle('bad', !!bad); };
 
 /* ---------- PDF ---------- */
 async function makePdf() {
@@ -205,6 +265,7 @@ async function download(kind) {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     say(`Downloaded. Print ${data().width < 600 ? 'on A4 ' : ''}at 100% size.`);
+    $('again').hidden = false;
   } catch (e) { console.error(e); say('Could not make the file. Please reload the page and try again.', true); }
 }
 
@@ -216,6 +277,8 @@ $('forget').onclick = () => {
   KEYS.forEach(k => { $('f-' + k).value = values[k] = ''; });
   draw();
 };
-$('sheet').onclick = e => { const k = e.target.dataset && e.target.dataset.key; if (k) $('f-' + k).focus(); };
+const jump = e => { const k = e.target.dataset && e.target.dataset.key; if (k) $('f-' + k).focus(); };
+$('sheet').onclick = $('seam').onclick = $('next').onclick = jump;
 
-buildForm(); recall(); draw();
+buildForm(); recall(); route();
+addEventListener('hashchange', route);
