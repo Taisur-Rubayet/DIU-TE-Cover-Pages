@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cover Page Maker: Textile Engineering, DIU</title>
+<meta name="description" content="Fill in your details and download the Textile Engineering topsheet, ready to print.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <img src="assets/logo.png" alt="Daffodil International University" width="280" height="74">
+  <p>Department of Textile Engineering</p>
+</header>
+
+<main>
+  <section class="fill" aria-labelledby="h">
+    <h1 id="h">Make your cover page</h1>
+    <p class="lead">Fill in what you know. Leave a box empty to write that part by hand.</p>
+    <div id="covers" class="covers" role="radiogroup" aria-label="Cover type" hidden></div>
+    <form id="form" autocomplete="off" novalidate></form>
+    <p class="keep">Your name, ID and section are saved only on this device. <button type="button" id="forget">Clear everything</button></p>
+  </section>
+
+  <section class="view" aria-label="Preview">
+    <div class="sheet" id="sheet"></div>
+  </section>
+</main>
+
+<div class="bar">
+  <p id="status" role="status"></p>
+  <button type="button" id="pdf" class="main">Download PDF</button>
+  <button type="button" id="word">Download Word</button>
+</div>
+
+<noscript>This page needs JavaScript turned on.</noscript>
+<script src="data/font.js" defer></script>
+<script src="data/lab.js" defer></script>
+<script src="data/cep.js" defer></script>
+<script src="data/theory.js" defer></script>
+<script src="data/assignment.js" defer></script>
+<script src="data/labreport.js" defer></script>
+<script src="lib/fflate.js" defer></script>
+<script src="lib/pdf-lib.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
